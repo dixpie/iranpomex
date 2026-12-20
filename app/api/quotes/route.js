@@ -1,0 +1,3 @@
+import {database,demoMode} from '../../../lib/db.mjs';
+import {customer,clean} from '../../../lib/validation.mjs';
+export async function POST(request){if(demoMode())return Response.json({error:'حالت نمایشی است. برای ثبت واقعی تماس بگیرید.'},{status:503});try{const body=await request.json();const data=customer(body),message=clean(body?.message,2000);if(!data||!message)return Response.json({error:'اطلاعات درخواست نامعتبر است.'},{status:400});const db=await database();const r=await db.collection('quotes').insertOne({...data,message,status:'pending',createdAt:new Date()});return Response.json({id:r.insertedId.toString()},{status:201})}catch{return Response.json({error:'ثبت درخواست در دسترس نیست. لطفاً تماس بگیرید.'},{status:503})}}

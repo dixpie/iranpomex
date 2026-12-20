@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {categories,bySlug,demoProducts,guides} from '../lib/catalog.mjs';
+import {productSchema,categoryMetadata} from '../lib/seo.mjs';
+import {orderItems,customer} from '../lib/validation.mjs';
+import {purchaseable,normalize} from '../lib/db.mjs';
+test('unique category slugs, parents and children',()=>{assert.equal(new Set(categories.map(c=>c.slug)).size,categories.length);for(const c of categories){if(c.parent)assert.ok(bySlug(c.parent).children.includes(c.slug));for(const child of c.children)assert.equal(bySlug(child).parent,c.slug);assert.ok(categoryMetadata(c).title.startsWith('خرید و قیمت'));assert.ok(c.description.length>70)}});
+test('all guide and product categories resolve',()=>{for(const g of guides)assert.ok(bySlug(g.category));for(const p of demoProducts)for(const c of p.categories)assert.ok(bySlug(c))});
+test('demo and invalid offers are not exposed as valid',()=>{assert.equal(productSchema(demoProducts[0]),null);const p={...demoProducts[0],demo:false};assert.ok(productSchema(p).offers.price===p.price*10);assert.ok(!productSchema({...p,price:null}).offers);assert.ok(!purchaseable({...p,stock:0}));assert.ok(!purchaseable(demoProducts[0]));assert.ok(purchaseable(p))});
+test('checkout rejects forged item counts, accepts normalized quantities',()=>{assert.equal(orderItems([{slug:'x',quantity:-1}]),null);assert.equal(orderItems([{slug:'x',quantity:100}]),null);assert.deepEqual(orderItems([{slug:'x',quantity:1},{slug:'x',quantity:2}]),[{slug:'x',quantity:3}]);assert.equal(customer({name:'x',phone:'123',city:'x'}),null);assert.ok(customer({name:'x',phone:'09120000000',city:'x'}))});
+test('search normalizes Arabic letters',()=>assert.equal(normalize('كاشي'), 'کاشی'));
