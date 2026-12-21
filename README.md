@@ -24,6 +24,6 @@ MongoDB collections:
 No real payment is claimed or implemented. TorobPay, SnappPay and Digipay are displayed as pending options, subject to commercial agreement and technical activation. Production inventory/prices/images and technical datasheets need supplier review. Real online capture, shipping rates, inventory reservations, admin authentication, rate limiting, backup and privacy policies must be completed before commercial go-live.
 
 ## Search and migration
-See docs/SEO.md. The new site does not replace the live WordPress installation. Complete URL inventory, full content/product migration, redirects validation and staging signoff before DNS cutover.
+See docs/SEO.md and docs/MIGRATION.md. Do not cut over until the 128-path inventory and all additional discovered URLs have been verified against the legacy origin. The new site does not replace the live WordPress installation. Complete URL inventory, full content/product migration, redirects validation and staging signoff before DNS cutover.
 
 Use the catalog import script with a supplier-reviewed JSON file (all fields as described above; include `published:true` only after review). Run `node --env-file-if-exists=.env.local scripts/import-catalog.mjs /path/to/verified-catalog.json`. No real products are invented or pre-seeded.
